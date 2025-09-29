@@ -1,0 +1,60 @@
+login
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="card">
+    <h1>Login</h1>
+    <form id="loginForm" autocomplete="off">
+      <label>
+        Email
+        <input name="email" type="email" required />
+      </label>
+      <label>
+        Password
+        <input name="password" type="password" required />
+      </label>
+      <button class="btn" type="submit">Login</button>
+      <a class="link" href="register.html">Create account</a>
+    </form>
+    <div id="message" role="status"></div>
+  </main>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = {
+    email: f.get('email'),
+    password: f.get('password')
+  };
+
+  try {
+    const res = await fetch('http://127.0.0.1:3000/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      document.getElementById('message').textContent = 'Login successful!';
+      // Redirect to main menu (petrol.html) after 1 second
+      setTimeout(() => {
+        window.location.href = 'petrol.html';
+      }, 1000);
+    } else {
+      document.getElementById('message').textContent = data.message || 'Login failed';
+    }
+  } catch (err) {
+    document.getElementById('message').textContent = 'Network error: ' + err.message;
+  }
+});
+</script>
+</body>
+</html>

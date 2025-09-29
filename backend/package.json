@@ -1,0 +1,19 @@
+{
+  "name": "optional-sqlite-auth-server",
+  "version": "1.0.0",
+  "description": "Optional local server: stores registrations in SQLite for the frontend",
+  "main": "server_sqlite.js",
+  "scripts": {
+    "start": "node server_sqlite.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

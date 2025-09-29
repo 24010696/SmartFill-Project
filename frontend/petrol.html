@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Petrol Station System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e74c3c;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --gray: #7f8c8d;
+            --engen: #ed1c24;
+            --shell: #f5c132;
+            --bp: #008758;
+            --sasol: #0057b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--dark));
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .pumps-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .pump {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            background: var(--light);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .pump.active {
+            background: var(--success);
+            color: white;
+        }
+
+        .pump.in-use {
+            background: var(--accent);
+            color: white;
+        }
+
+        .pump.maintenance {
+            background: var(--warning);
+            color: white;
+        }
+
+        .pump-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .pump-label {
+            margin-top: 5px;
+        }
+
+        .security-feed {
+            background: var(--dark);
+            height: 200px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .security-feed::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, 
+                    transparent 50%, rgba(255,255,255,0.1) 50%, 
+                    rgba(255,255,255,0.1) 75%, transparent 75%);
+            background-size: 10px 10px;
+            z-index: 1;
+        }
+
+        .security-feed i {
+            font-size: 3rem;
+            z-index: 2;
+        }
+
+        .transaction-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .fuel-types {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .fuel-type {
+            flex: 1;
+            text-align: center;
+            padding: 15px 10px;
+            border-radius: 8px;
+            background: var(--light);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .fuel-type.selected {
+            background: var(--accent);
+            color: white;
+        }
+
+        .fuel-type i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .receipt {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            font-family: 'Courier New', monospace;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .receipt-details {
+            margin-bottom: 15px;
+        }
+
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .receipt-total {
+            font-weight: bold;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: var(--success);
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(150%);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .transaction-history {
+            margin-top: 30px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .history-table th, .history-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .history-table th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+
+        .history-table tr:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+        }
+
+        .pump-details {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 5px;
+        }
+
+        .email-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .email-modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .email-modal h3 {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .station-selector {
+            margin-bottom: 30px;
+        }
+
+        .stations-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .station {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .station.selected {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .station-engen.selected {
+            border: 3px solid var(--engen);
+        }
+
+        .station-shell.selected {
+            border: 3px solid var(--shell);
+        }
+
+        .station-bp.selected {
+            border: 3px solid var(--bp);
+        }
+
+        .station-sasol.selected {
+            border: 3px solid var(--sasol);
+        }
+
+        .station-logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .station-engen .station-logo {
+            color: var(--engen);
+        }
+
+        .station-shell .station-logo {
+            color: var(--shell);
+        }
+
+        .station-bp .station-logo {
+            color: var(--bp);
+        }
+
+        .station-sasol .station-logo {
+            color: var(--sasol);
+        }
+
+        .station-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .station-features {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-top: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard, .transaction-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .fuel-types, .stations-container {
+                flex-wrap: wrap;
+            }
+            
+            .fuel-type, .station {
+                flex-basis: calc(50% - 10px);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .fuel-type, .station {
+                flex-basis: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h1>SmartFill Station System</h1>
+            <p class="subtitle">Automated Pre-Payment & Security Monitoring</p>
+        </header>
+
+        <div class="station-selector">
+            <h2 class="card-title">Select Petrol Station</h2>
+            <p>Choose from top South African petrol stations</p>
+            <div class="stations-container">
+                <div class="station station-engen selected" data-station="engen">
+                    <div class="station-logo">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="station-name">Engen</div>
+                    <div class="station-features">• Wimpy Restaurants<br>• Wide Network<br>• Rewards Program</div>
+                </div>
+                <div class="station station-shell" data-station="shell">
+                    <div class="station-logo">
+                        <i class="fas fa-shell"></i>
+                    </div>
+                    <div class="station-name">Shell</div>
+                    <div class="station-features">• Shell Select Stores<br>• V-Power Fuel<br>• Global Network</div>
+                </div>
+                <div class="station station-bp" data-station="bp">
+                    <div class="station-logo">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="station-name">BP</div>
+                    <div class="station-features">• Pick n Pay Express<br>• Woolworths Foodstop<br>• Premium Fuels</div>
+                </div>
+                <div class="station station-sasol" data-station="sasol">
+                    <div class="station-logo">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="station-name">Sasol</div>
+                    <div class="station-features">• Sasol Rewards<br>• South African Owned<br>• Integrated Energy</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h2 class="card-title">Pump Status - <span id="selectedStationName">Engen</span></h2>
+                <div class="pumps-container">
+                    <div class="pump active" data-pump="1">
+                        <div class="pump-number">1</div>
+                        <div class="pump-label">Available</div>
+                    </div>
+                    <div class="pump in-use" data-pump="2">
+                        <div class="pump-number">2</div>
+                        <div class="pump-label">In Use</div>
+                    </div>
+                    <div class="pump in-use" data-pump="3">
+                        <div class="pump-number">3</div>
+                        <div class="pump-label">In Use</div>
+                    </div>
+                    <div class="pump maintenance" data-pump="4">
+                        <div class="pump-number">4</div>
+                        <div class="pump-label">Maintenance</div>
+                    </div>
+                </div>
+                
+                <div class="pump-details" id="pumpDetails">
+                    Select a pump to view details and manage status
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Security Monitoring for vehicle verification</h2>
+                <div class="security-feed">
+                 <video id="cameraFeed" autoplay playsinline muted></video>
+               </div>
+
+          
+
+                <p>Live feed from pump areas and convenience store</p>
+                <div class="action-buttons">
+                    <button class="btn btn-warning" id="triggerAlarm"><i class="fas fa-shield-alt"></i> Trigger Alarm</button>
+                    <button class="btn" id="lockPumps"><i class="fas fa-lock"></i> Lock Pumps</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="transaction-section">
+            <div class="card">
+                <h2 class="card-title">Customer Transaction</h2>
+
+                <div class="form-group">
+                    <label for="licensePlate">License Plate Number</label>
+                    <input type="text" id="licensePlate" placeholder="ABC123">
+                </div>
+
+                <div class="form-group">
+                    <label for="customerEmail">Email Address (for receipt)</label>
+                    <input type="email" id="customerEmail" placeholder="customer@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Select Fuel Type</label>
+                    <div class="fuel-types">
+                        <div class="fuel-type selected" data-price="3.49" data-type="Unleaded">
+                            <i class="fas fa-gas-pump"></i>
+                            <div>Unleaded</div>
+                            <div>$3.49/gal</div>
+                        </div>
+                        <div class="fuel-type" data-price="3.79" data-type="Plus">
+                            <i class="fas fa-gas-pump"></i>
+                            <div>Plus</div>
+                            <div>$3.79/gal</div>
+                        </div>
+                        <div class="fuel-type" data-price="3.99" data-type="Premium">
+                            <i class="fas fa-gas-pump"></i>
+                            <div>Premium</div>
+                            <div>$3.99/gal</div>
+                        </div>
+                        <div class="fuel-type" data-price="3.59" data-type="Diesel">
+                            <i class="fas fa-oil-can"></i>
+                            <div>Diesel</div>
+                            <div>$3.59/gal</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentType">Payment Method</label>
+                    <select id="paymentType">
+                        <option>Credit/Debit Card</option>
+                        <option>Mobile Payment</option>
+                        <option>Loyalty Account</option>
+                        <option>Cash</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="pumpSelect">Select Pump</label>
+                    <select id="pumpSelect">
+                        <option value="1">Pump 1 (Available)</option>
+                        <option value="2">Pump 2 (In Use)</option>
+                        <option value="3">Pump 3 (In Use)</option>
+                        <option value="4" disabled>Pump 4 (Maintenance)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fuelAmount">Fuel Amount ($)</label>
+                    <input type="number" id="fuelAmount" placeholder="30.00" min="5" step="0.01">
+                </div>
+
+                <button class="btn btn-success btn-block" id="confirmPayment">
+                    <i class="fas fa-check-circle"></i> Confirm Pre-Payment
+                </button>
+            </div>
+
+            <div class="receipt">
+                <h2 class="card-title">Transaction Receipt</h2>
+
+                <div class="receipt-header">
+                    <h3 id="receiptStationName">Engen Station #427</h3>
+                    <p id="receiptStationLocation">1234 Energy Lane, Fuelville, TX</p>
+                </div>
+
+                <div class="receipt-details">
+                    <div class="receipt-line">
+                        <span>Date/Time:</span>
+                        <span id="receiptDateTime">10/15/2023 14:30</span>
+                    </div>
+                    <div class="receipt-line">
+                        <span>Transaction ID:</span>
+                        <span id="receiptId">SF-0000</span>
+                    </div>
+                    <div class="receipt-line">
+                        <span>License Plate:</span>
+                        <span id="receiptPlate">ABC123</span>
+                    </div>
+                    <div class="receipt-line">
+                        <span>Email:</span>
+                        <span id="receiptEmail">customer@example.com</span>
+                    </div>
+                    <div class="receipt-line">
+                        <span>Fuel Type:</span>
+                        <span id="receiptFuel">Unleaded</span>
+                    </div>
+                    <div class="receipt-line">
+                        <span>Pump #:</span>
+                        <span id="receiptPump">1</span>
+                    </div>
+                    <div class="receipt-line">
+                        <span>Amount:</span>
+                        <span id="receiptAmount">$30.00</span>
+                    </div>
+                    <div class="receipt-line">
+                        <span>Gallons:</span>
+                        <span id="receiptGallons">8.60</span>
+                    </div>
+                    <div class="receipt-line">
+                        <span>Price per Gallon:</span>
+                        <span id="receiptPrice">$3.49</span>
+                    </div>
+                </div>
+
+                <div class="receipt-total">
+                    <div class="receipt-line">
+                        <span>TOTAL:</span>
+                        <span>$30.00</span>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn" id="printReceipt"><i class="fas fa-print"></i> Print Receipt</button>
+                    <button class="btn" id="emailReceipt"><i class="fas fa-envelope"></i> Email Receipt</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card transaction-history">
+            <h2 class="card-title">Recent Transactions - <span id="historyStationName">Engen</span></h2>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Pump</th>
+                        <th>Fuel Type</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionHistory">
+                    <tr>
+                        <td>14:25</td>
+                        <td>2</td>
+                        <td>Premium</td>
+                        <td>$45.00</td>
+                        <td>Credit Card</td>
+                    </tr>
+                    <tr>
+                        <td>14:18</td>
+                        <td>3</td>
+                        <td>Diesel</td>
+                        <td>$75.50</td>
+                        <td>Mobile</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        Payment processed successfully! Pump #1 is now activated.
+    </div>
+
+    <div class="email-modal" id="emailModal">
+        <div class="email-modal-content">
+            <h3><i class="fas fa-envelope"></i> Email Receipt</h3>
+            <div class="form-group">
+                <label for="emailInput">Email Address</label>
+                <input type="email" id="emailInput" placeholder="customer@example.com">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" id="cancelEmail">Cancel</button>
+                <button class="btn btn-success" id="sendEmail">Send Receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let selectedFuelPrice = 3.49;
+            let selectedFuelType = "Unleaded";
+            let transactionCounter = 1001;
+            let transactions = [];
+            let currentEmail = "";
+            let selectedStation = "engen";
+            
+            // Station data with locations and details
+            const stationData = {
+                engen: {
+                    name: "Engen",
+                    location: "1234 Energy Lane, Fuelville, TX",
+                    receiptName: "Engen Station #427",
+                    color: "#ed1c24"
+                },
+                shell: {
+                    name: "Shell",
+                    location: "5678 Fuel Avenue, Petro City, TX",
+                    receiptName: "Shell Station #112",
+                    color: "#f5c132"
+                },
+                bp: {
+                    name: "BP",
+                    location: "9101 Petroleum Road, Oil Town, TX",
+                    receiptName: "BP Connect #305",
+                    color: "#008758"
+                },
+                sasol: {
+                    name: "Sasol",
+                    location: "2468 Synthetic Street, Chemical Valley, TX",
+                    receiptName: "Sasol Garage #089",
+                    color: "#0057b8"
+                }
+            };
+            
+            // Initialize with sample transactions
+            transactions.push({
+                id: 'SF-1000',
+                datetime: new Date(),
+                pump: 2,
+                fuel: 'Premium',
+                amount: 45.00,
+                payment: 'Credit Card',
+                email: 'customer1@example.com',
+                station: 'engen'
+            });
+                   // Access the camera for security monitoring
+                 const cameraFeed = document.getElementById('cameraFeed');
+
+                  async function startCamera() {
+                  try {
+                  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                  cameraFeed.srcObject = stream;
+                  } catch (err) {
+                  console.error('Camera access denied or unavailable:', err);
+                 cameraFeed.parentElement.innerHTML = '<p style="color:#fff; text-align:center;">Camera not available</p>';
+                    }
+                 }
+
+                  // Start camera when page loads
+                 startCamera();
+            
+            transactions.push({
+                id: 'SF-1001',
+                datetime: new Date(Date.now() - 7*60000),
+                pump: 3,
+                fuel: 'Diesel',
+                amount: 75.50,
+                payment: 'Mobile',
+                email: 'customer2@example.com',
+                station: 'engen'
+            });
+
+            // Station selection
+            const stationElements = document.querySelectorAll('.station');
+            stationElements.forEach(station => {
+                station.addEventListener('click', function() {
+                    stationElements.forEach(s => s.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    selectedStation = this.dataset.station;
+                    updateStationInfo();
+                });
+            });
+            
+            // Update station information throughout the UI
+            function updateStationInfo() {
+                const station = stationData[selectedStation];
+                
+                // Update headers
+                document.getElementById('selectedStationName').textContent = station.name;
+                document.getElementById('historyStationName').textContent = station.name;
+                
+                // Update receipt
+                document.getElementById('receiptStationName').textContent = station.receiptName;
+                document.getElementById('receiptStationLocation').textContent = station.location;
+                
+                // Update transaction history
+                updateTransactionHistory();
+                
+                // Update header color
+                document.querySelector('header').style.background = 
+                    `linear-gradient(135deg, ${station.color}, var(--dark))`;
+            }
+
+            // Fuel type selection
+            const fuelTypes = document.querySelectorAll('.fuel-type');
+            fuelTypes.forEach(type => {
+                type.addEventListener('click', function() {
+                    fuelTypes.forEach(t => t.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    // Update receipt with correct fuel name and price
+                    selectedFuelType = this.dataset.type;
+                    selectedFuelPrice = parseFloat(this.dataset.price);
+
+                    document.getElementById('receiptFuel').textContent = selectedFuelType;
+                    document.getElementById('receiptPrice').textContent = `$${selectedFuelPrice.toFixed(2)}`;
+                    
+                    // Recalculate gallons if amount is set
+                    const amountInput = document.getElementById('fuelAmount');
+                    if (amountInput.value) {
+                        calculateGallons(amountInput.value);
+                    }
+                });
+            });
+
+            // License plate input
+            const licensePlateInput = document.getElementById('licensePlate');
+            licensePlateInput.addEventListener('input', function() {
+                document.getElementById('receiptPlate').textContent = this.value.toUpperCase();
+            });
+
+            // Email input
+            const emailInput = document.getElementById('customerEmail');
+            emailInput.addEventListener('input', function() {
+                document.getElementById('receiptEmail').textContent = this.value;
+                currentEmail = this.value;
+            });
+
+            // Fuel amount input
+            const fuelAmountInput = document.getElementById('fuelAmount');
+            fuelAmountInput.addEventListener('input', function() {
+                calculateGallons(this.value);
+            });
+            
+            function calculateGallons(amount) {
+                let numericAmount;
+                if (amount.startsWith('$')) {
+                    numericAmount = parseFloat(amount.substring(1));
+                } else {
+                    numericAmount = parseFloat(amount);
+                }
+
+                if (!isNaN(numericAmount)) {
+                    document.getElementById('receiptAmount').textContent = `$${numericAmount.toFixed(2)}`;
+                    const gallons = (numericAmount / selectedFuelPrice).toFixed(2);
+                    document.getElementById('receiptGallons').textContent = gallons;
+                }
+            }
+
+            // Pump selection
+            const pumpElements = document.querySelectorAll('.pump');
+            pumpElements.forEach(pump => {
+                pump.addEventListener('click', function() {
+                    const pumpNum = this.dataset.pump;
+                    const status = this.classList.contains('active') ? 'Available' : 
+                                  this.classList.contains('in-use') ? 'In Use' : 'Maintenance';
+                    
+                    document.getElementById('pumpDetails').innerHTML = `
+                        <strong>Pump #${pumpNum} Details</strong><br>
+                        Status: ${status}<br>
+                        <div class="action-buttons" style="margin-top:10px">
+                            <button class="btn btn-${status === 'Available' ? 'success' : 'warning'}" 
+                                onclick="changePumpStatus(${pumpNum}, '${status}')">
+                                ${status === 'Available' ? 'Start Maintenance' : 'Mark Available'}
+                            </button>
+                        </div>
+                    `;
+                });
+            });
+            
+            // Confirm payment button
+            const confirmBtn = document.getElementById('confirmPayment');
+            confirmBtn.addEventListener('click', function() {
+                const licensePlate = document.getElementById('licensePlate').value;
+                const customerEmail = document.getElementById('customerEmail').value;
+                const pumpSelect = document.getElementById('pumpSelect');
+                const selectedPump = pumpSelect.value;
+                const amount = parseFloat(document.getElementById('fuelAmount').value);
+                const paymentType = document.getElementById('paymentType').value;
+                
+                if (!licensePlate) {
+                    showNotification('Please enter a license plate number', 'warning');
+                    return;
+                }
+                
+                if (!customerEmail || !isValidEmail(customerEmail)) {
+                    showNotification('Please enter a valid email address', 'warning');
+                    return;
+                }
+                
+                if (!amount || amount < 5) {
+                    showNotification('Please enter a valid amount (minimum $5)', 'warning');
+                    return;
+                }
+                
+                if (pumpSelect.options[pumpSelect.selectedIndex].disabled) {
+                    showNotification('Selected pump is unavailable', 'warning');
+                    return;
+                }
+                
+                // Generate transaction ID
+                const transactionId = 'SF-' + transactionCounter++;
+                
+                // Update receipt with transaction ID and pump number
+                document.getElementById('receiptId').textContent = transactionId;
+                document.getElementById('receiptPump').textContent = selectedPump;
+                document.getElementById('receiptEmail').textContent = customerEmail;
+                
+                // Add to transaction history
+                const newTransaction = {
+                    id: transactionId,
+                    datetime: new Date(),
+                    pump: parseInt(selectedPump),
+                    fuel: selectedFuelType,
+                    amount: amount,
+                    payment: paymentType,
+                    email: customerEmail,
+                    station: selectedStation
+                };
+                
+                transactions.unshift(newTransaction);
+                updateTransactionHistory();
+                
+                // Show success notification
+                showNotification(`Payment processed successfully! Pump #${selectedPump} is now activated.`, 'success');
+                
+                // Update pump status visually
+                const pumpElement = document.querySelector(`.pump[data-pump="${selectedPump}"]`);
+                pumpElement.classList.remove('active');
+                pumpElement.classList.add('in-use');
+                pumpElement.querySelector('.pump-label').textContent = 'In Use';
+                
+                // Update pump select dropdown
+                pumpSelect.options[selectedPump-1].text = `Pump ${selectedPump} (In Use)`;
+            });
+            
+            // Print receipt button
+            document.getElementById('printReceipt').addEventListener('click', function() {
+                window.print();
+                showNotification('Receipt sent to printer', 'success');
+            });
+            
+            // Email receipt button
+            document.getElementById('emailReceipt').addEventListener('click', function() {
+                const emailModal = document.getElementById('emailModal');
+                const emailInput = document.getElementById('emailInput');
+                
+                // Pre-fill with customer email if available
+                emailInput.value = currentEmail || '';
+                
+                // Show modal
+                emailModal.style.display = 'flex';
+            });
+            
+            // Cancel email button
+            document.getElementById('cancelEmail').addEventListener('click', function() {
+                document.getElementById('emailModal').style.display = 'none';
+            });
+            
+            // Send email button
+            document.getElementById('sendEmail').addEventListener('click', function() {
+                const emailInput = document.getElementById('emailInput');
+                const email = emailInput.value;
+                
+                if (!email || !isValidEmail(email)) {
+                    showNotification('Please enter a valid email address', 'warning');
+                    return;
+                }
+                
+                // Simulate sending email
+                setTimeout(function() {
+                    document.getElementById('emailModal').style.display = 'none';
+                    showNotification(`Receipt sent to ${email}`, 'success');
+                }, 1500);
+            });
+            
+            // Security buttons
+            document.getElementById('triggerAlarm').addEventListener('click', function() {
+                if (confirm('Are you sure you want to trigger the alarm?')) {
+                    showNotification('Alarm triggered! Authorities have been notified.', 'danger');
+                }
+            });
+            
+            document.getElementById('lockPumps').addEventListener('click', function() {
+                if (confirm('Are you sure you want to lock all pumps?')) {
+                    // Update all pumps to maintenance mode
+                    pumpElements.forEach(pump => {
+                        pump.classList.remove('active', 'in-use');
+                        pump.classList.add('maintenance');
+                        pump.querySelector('.pump-label').textContent = 'Locked';
+                    });
+                    
+                    // Update dropdowns
+                    const pumpSelect = document.getElementById('pumpSelect');
+                    for (let i = 0; i < pumpSelect.options.length; i++) {
+                        pumpSelect.options[i].disabled = true;
+                        pumpSelect.options[i].text = `Pump ${i+1} (Locked)`;
+                    }
+                    
+                    showNotification('All pumps have been locked', 'warning');
+                }
+            });
+            
+            // Update date/time on receipt
+            function updateDateTime() {
+                const now = new Date();
+                const options = { 
+                    year: 'numeric', 
+                    month: '2-digit', 
+                    day: '2-digit',
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    second: '2-digit'
+                };
+                document.getElementById('receiptDateTime').textContent = 
+                    now.toLocaleString('en-US', options);
+            }
+            
+            // Show notification
+            function showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                
+                // Set color based on type
+                if (type === 'success') {
+                    notification.style.background = 'var(--success)';
+                } else if (type === 'warning') {
+                    notification.style.background = 'var(--warning)';
+                } else if (type === 'danger') {
+                    notification.style.background = 'var(--danger)';
+                }
+                
+                notification.classList.add('show');
+                
+                setTimeout(function() {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Update transaction history table
+            function updateTransactionHistory() {
+                const historyBody = document.getElementById('transactionHistory');
+                historyBody.innerHTML = '';
+                
+                // Filter transactions by selected station
+                const stationTransactions = transactions.filter(t => t.station === selectedStation);
+                
+                // Show only the 5 most recent transactions
+                const recentTransactions = stationTransactions.slice(0, 5);
+                
+                if (recentTransactions.length === 0) {
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+                    cell.colSpan = 5;
+                    cell.textContent = 'No transactions found for this station';
+                    cell.style.textAlign = 'center';
+                    cell.style.padding = '20px';
+                    cell.style.color = 'var(--gray)';
+                    row.appendChild(cell);
+                    historyBody.appendChild(row);
+                    return;
+                }
+                
+                recentTransactions.forEach(transaction => {
+                    const row = document.createElement('tr');
+                    
+                    const timeCell = document.createElement('td');
+                    timeCell.textContent = transaction.datetime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    
+                    const pumpCell = document.createElement('td');
+                    pumpCell.textContent = transaction.pump;
+                    
+                    const fuelCell = document.createElement('td');
+                    fuelCell.textContent = transaction.fuel;
+                    
+                    const amountCell = document.createElement('td');
+                    amountCell.textContent = `$${transaction.amount.toFixed(2)}`;
+                    
+                    const paymentCell = document.createElement('td');
+                    paymentCell.textContent = transaction.payment;
+                    
+                    row.appendChild(timeCell);
+                    row.appendChild(pumpCell);
+                    row.appendChild(fuelCell);
+                    row.appendChild(amountCell);
+                    row.appendChild(paymentCell);
+                    
+                    historyBody.appendChild(row);
+                });
+            }
+            
+            // Validate email format
+            function isValidEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+            
+            // Global function to change pump status
+            window.changePumpStatus = function(pumpNum, currentStatus) {
+                const pumpElement = document.querySelector(`.pump[data-pump="${pumpNum}"]`);
+                const pumpSelect = document.getElementById('pumpSelect');
+                
+                if (currentStatus === 'Available') {
+                    // Change to maintenance
+                    pumpElement.classList.remove('active');
+                    pumpElement.classList.add('maintenance');
+                    pumpElement.querySelector('.pump-label').textContent = 'Maintenance';
+                    
+                    pumpSelect.options[pumpNum-1].disabled = true;
+                    pumpSelect.options[pumpNum-1].text = `Pump ${pumpNum} (Maintenance)`;
+                    
+                    showNotification(`Pump #${pumpNum} is now in maintenance mode`, 'warning');
+                } else {
+                    // Change to available
+                    pumpElement.classList.remove('in-use', 'maintenance');
+                    pumpElement.classList.add('active');
+                    pumpElement.querySelector('.pump-label').textContent = 'Available';
+                    
+                    pumpSelect.options[pumpNum-1].disabled = false;
+                    pumpSelect.options[pumpNum-1].text = `Pump ${pumpNum} (Available)`;
+                    
+                    showNotification(`Pump #${pumpNum} is now available`, 'success');
+                }
+                
+                // Close details panel
+                document.getElementById('pumpDetails').innerHTML = 
+                    'Select a pump to view details and manage status';
+            };
+
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+        });
+    </script>
+</body>
+</html>
